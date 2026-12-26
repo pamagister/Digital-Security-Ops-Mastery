@@ -24,12 +24,14 @@ A comprehensive automated setup script for Kubuntu that installs essential softw
 
 ### Installation
 
+One-time setup script — not installed to `~/.local/bin/`.
+
 ```bash
 set -e
 
-BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/kubuntu-setup/setup_kubuntu.sh"
+BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/kubuntu-setup"
 
-curl -fL "$BASE_URL" -o setup_kubuntu.sh
+curl -fL "$BASE_URL/setup_kubuntu.sh" -o setup_kubuntu.sh
 chmod +x setup_kubuntu.sh
 ./setup_kubuntu.sh
 ```

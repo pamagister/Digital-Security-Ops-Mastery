@@ -20,9 +20,12 @@ ITERATIONS=600000
 
 usage() {
     cat <<EOF
-Usage: $PROGNAME [SOURCE_DIR] [OUTPUT_FILE]
+Usage: $PROGNAME [--pause] [SOURCE_DIR] [OUTPUT_FILE]
 
 Create a password-protected tar.gz backup of SOURCE_DIR.
+
+Options:
+  --pause      Wait for Enter before closing.
 
 Arguments:
   SOURCE_DIR   Directory to back up. Default: current directory.
@@ -44,13 +47,54 @@ die() {
     exit 1
 }
 
-if [[ $# -gt 2 ]]; then
+PAUSE_ON_EXIT=false
+PASS_FILE=""
+POSITIONAL_ARGS=()
+
+while (($#)); do
+    case "$1" in
+        --pause)
+            PAUSE_ON_EXIT=true
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        -*)
+            printf 'Error: Unknown option: %s\n' "$1" >&2
+            exit 2
+            ;;
+        *)
+            POSITIONAL_ARGS+=("$1")
+            ;;
+    esac
+    shift
+done
+
+pause_on_exit() {
+    local exit_status=$?
+
+    if [[ -n "$PASS_FILE" && -f "$PASS_FILE" ]]; then
+        rm -f "$PASS_FILE"
+    fi
+
+    if [[ "$PAUSE_ON_EXIT" == true && -t 0 ]]; then
+        printf '\nPress Enter to close...'
+        read -r || true
+    fi
+
+    exit "$exit_status"
+}
+
+trap pause_on_exit EXIT
+
+if (( ${#POSITIONAL_ARGS[@]} > 2 )); then
     usage >&2
     exit 2
 fi
 
-SOURCE_DIR="${1:-$PWD}"
-OUTPUT_FILE="${2:-}"
+SOURCE_DIR="${POSITIONAL_ARGS[0]:-$PWD}"
+OUTPUT_FILE="${POSITIONAL_ARGS[1]:-}"
 
 command -v tar >/dev/null 2>&1 || die "tar is required."
 command -v openssl >/dev/null 2>&1 || die "openssl is required."
@@ -80,7 +124,6 @@ fi
 
 umask 077
 PASS_FILE="$(mktemp "${TMPDIR:-/tmp}/${PROGNAME}.XXXXXX")"
-trap 'rm -f "$PASS_FILE"' EXIT
 
 printf '%s\n' "$PASSWORD" > "$PASS_FILE"
 

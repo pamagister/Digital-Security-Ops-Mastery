@@ -29,28 +29,46 @@ command -v gpx-kml-converter >/dev/null || {
 
 BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/gpx-kml"
 
-mkdir -p "$HOME/.local/bin" "$HOME/.local/share/kservices5/ServiceMenus"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/kservices5/ServiceMenus" \
+    "$HOME/.local/share/kio/servicemenus"
 
 curl -fL "$BASE_URL/process_gpx_kml.sh" -o "$HOME/.local/bin/process_gpx_kml.sh"
-curl -fL "$BASE_URL/process_gpx_kml.desktop" -o "$HOME/.local/share/kservices5/ServiceMenus/process_gpx_kml.desktop"
+curl -fL "$BASE_URL/process_gpx_kml.desktop" \
+    -o "$HOME/.local/share/kservices5/ServiceMenus/process_gpx_kml.desktop"
+curl -fL "$BASE_URL/process_gpx_kml.desktop" \
+    -o "$HOME/.local/share/kio/servicemenus/process_gpx_kml.desktop"
 
 sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/kservices5/ServiceMenus/process_gpx_kml.desktop"
+sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/kio/servicemenus/process_gpx_kml.desktop"
 chmod +x "$HOME/.local/bin/process_gpx_kml.sh"
-kbuildsycoca5
+
+if command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 --noincremental
+elif command -v kbuildsycoca5 >/dev/null 2>&1; then
+    kbuildsycoca5 --noincremental
+fi
 ```
 
 ### Manual installation
 
 1. Install `pipx` and `konsole` via the package manager. Then install `gpx-kml-converter` with `pipx install gpx-kml-converter`. If `pipx` is not yet on the PATH, open a new terminal.
-2. Copy [`process_gpx_kml.sh`](process_gpx_kml.sh) to `~/.local/bin/` and [`process_gpx_kml.desktop`](process_gpx_kml.desktop) to `~/.local/share/kservices5/ServiceMenus/`. Create the destination directories if needed.
-3. Replace `@HOME@` in the desktop file with the full path to your home directory.
+2. Copy [`process_gpx_kml.sh`](process_gpx_kml.sh) to `~/.local/bin/` and [`process_gpx_kml.desktop`](process_gpx_kml.desktop) to both `~/.local/share/kservices5/ServiceMenus/` (Plasma 5) and `~/.local/share/kio/servicemenus/` (Plasma 6). Create the destination directories if needed.
+3. Replace `@HOME@` in both desktop files with the full path to your home directory.
 4. Make the script executable:
 
    ```bash
    chmod +x ~/.local/bin/process_gpx_kml.sh
    ```
 
-5. Refresh the Dolphin menu with `kbuildsycoca5`.
+5. Refresh the Dolphin menu:
+
+   ```bash
+   if command -v kbuildsycoca6 >/dev/null 2>&1; then
+       kbuildsycoca6 --noincremental
+   elif command -v kbuildsycoca5 >/dev/null 2>&1; then
+       kbuildsycoca5 --noincremental
+   fi
+   ```
 
 ## Usage
 

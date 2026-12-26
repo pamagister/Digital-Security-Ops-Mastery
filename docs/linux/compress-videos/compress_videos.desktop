@@ -9,4 +9,3 @@ X-KDE-Priority=TopLevel
 Name=Compress Videos
 Exec=konsole -e "@HOME@/.local/bin/compress_videos.sh" %F
 Icon=video
-Terminal=true

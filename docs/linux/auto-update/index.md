@@ -24,6 +24,8 @@
 
 ### 📦 Installation
 
+One-time setup script — not installed to `~/.local/bin/`.
+
 Download and inspect the script first:
 
 ```bash

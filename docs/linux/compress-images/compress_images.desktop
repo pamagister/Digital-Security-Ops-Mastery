@@ -9,4 +9,3 @@ X-KDE-Priority=TopLevel
 Name=Compress Images
 Exec=konsole -e "@HOME@/.local/bin/compress_images.sh" %F
 Icon=image
-Terminal=true

@@ -9,4 +9,3 @@ X-KDE-Priority=TopLevel
 Name=Post Process Video
 Exec=konsole -e "@HOME@/.local/bin/postprocess_video.sh" %f
 Icon=video
-Terminal=true

@@ -27,23 +27,33 @@ set -e
 
 BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/postprocess-video"
 
-mkdir -p "$HOME/.local/bin" "$HOME/.local/share/kservices5/ServiceMenus"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/kservices5/ServiceMenus" \
+    "$HOME/.local/share/kio/servicemenus"
 
 sudo apt install -y ffmpeg konsole
 
 curl -fL "$BASE_URL/postprocess_video.sh" -o "$HOME/.local/bin/postprocess_video.sh"
-curl -fL "$BASE_URL/postprocess_video.desktop" -o "$HOME/.local/share/kservices5/ServiceMenus/postprocess_video.desktop"
+curl -fL "$BASE_URL/postprocess_video.desktop" \
+    -o "$HOME/.local/share/kservices5/ServiceMenus/postprocess_video.desktop"
+curl -fL "$BASE_URL/postprocess_video.desktop" \
+    -o "$HOME/.local/share/kio/servicemenus/postprocess_video.desktop"
 
 sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/kservices5/ServiceMenus/postprocess_video.desktop"
+sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/kio/servicemenus/postprocess_video.desktop"
 chmod +x "$HOME/.local/bin/postprocess_video.sh"
-kbuildsycoca5
+
+if command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 --noincremental
+elif command -v kbuildsycoca5 >/dev/null 2>&1; then
+    kbuildsycoca5 --noincremental
+fi
 ```
 
 ### Manual installation
 
 1. Install `ffmpeg` and `konsole` using your package manager. `ffprobe` is included with the `ffmpeg` package.
-2. Copy [`postprocess_video.sh`](postprocess_video.sh) to `~/.local/bin/` and [`postprocess_video.desktop`](postprocess_video.desktop) to `~/.local/share/kservices5/ServiceMenus/`. Create the destination directories if needed.
-3. Replace `@HOME@` in the desktop file with the full path to your home directory.
+2. Copy [`postprocess_video.sh`](postprocess_video.sh) to `~/.local/bin/` and [`postprocess_video.desktop`](postprocess_video.desktop) to both `~/.local/share/kservices5/ServiceMenus/` (Plasma 5) and `~/.local/share/kio/servicemenus/` (Plasma 6). Create the destination directories if needed.
+3. Replace `@HOME@` in both desktop files with the full path to your home directory.
 4. Make the script executable:
 
    ```bash
@@ -53,7 +63,11 @@ kbuildsycoca5
 5. Refresh the KDE menu cache:
 
    ```bash
-   kbuildsycoca5
+   if command -v kbuildsycoca6 >/dev/null 2>&1; then
+       kbuildsycoca6 --noincremental
+   elif command -v kbuildsycoca5 >/dev/null 2>&1; then
+       kbuildsycoca5 --noincremental
+   fi
    ```
 
 ## 🚀 Usage

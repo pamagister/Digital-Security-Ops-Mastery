@@ -7,8 +7,14 @@ When UFW is active, the script allows the Samba profile without restricting the 
 
 ## 1. Download the script
 
+One-time setup script — not installed to `~/.local/bin/`.
+
 ```bash
-curl -fL -o setup_shared_folder_samba.sh https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/printer-scan-samba/setup_shared_folder_samba.sh
+set -e
+
+BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/printer-scan-samba"
+
+curl -fL "$BASE_URL/setup_shared_folder_samba.sh" -o setup_shared_folder_samba.sh
 ```
    
 ## 2. Make the Script Executable

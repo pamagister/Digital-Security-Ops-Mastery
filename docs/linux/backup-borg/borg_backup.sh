@@ -14,7 +14,7 @@ info() { printf '\n==> %s\n' "$*"; }
 
 usage() {
     cat <<EOF
-Usage: $PROGNAME [--dry-run] [--no-prune] [--help]
+Usage: $PROGNAME [--dry-run] [--no-prune] [--pause] [--help]
 
 Run the backup defined in:
   $CONFIG_FILE
@@ -22,9 +22,25 @@ Run the backup defined in:
 Options:
   --dry-run   Show Borg create/prune operations without changing the repository.
   --no-prune  Create the archive but skip pruning and compaction.
+  --pause     Wait for Enter before closing.
   -h, --help  Show this help.
 EOF
 }
+
+PAUSE_ON_EXIT=0
+
+pause_on_exit() {
+    local exit_status=$?
+
+    if ((PAUSE_ON_EXIT)) && [[ -t 0 ]]; then
+        printf '\nPress Enter to close...'
+        read -r || true
+    fi
+
+    exit "$exit_status"
+}
+
+trap pause_on_exit EXIT
 
 DRY_RUN=0
 NO_PRUNE=0
@@ -32,6 +48,7 @@ while (($#)); do
     case "$1" in
         --dry-run) DRY_RUN=1 ;;
         --no-prune) NO_PRUNE=1 ;;
+        --pause) PAUSE_ON_EXIT=1 ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; die "Unknown option: $1" ;;
     esac

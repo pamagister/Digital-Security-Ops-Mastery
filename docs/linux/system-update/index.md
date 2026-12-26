@@ -9,7 +9,7 @@ A convenient way to update Ubuntu and Ubuntu-based systems, including APT packag
 - Checks the system and APT repositories before upgrading.
 - Checks package dependencies and performs a full system upgrade.
 - Updates Snap and Flatpak applications when their package managers are available.
-- Offers optional cleanup of unused packages, cache files, and Flatpak runtimes.
+- Cleans up unused packages, cache files, and Flatpak runtimes when started from the application launcher (`--cleanup`), or optionally after a prompt in a terminal.
 - Reports detected Flatpak end-of-life runtimes and whether a reboot is required.
 - Stops when an update step fails and reports the error.
 
@@ -32,21 +32,19 @@ set -e
 
 BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/system-update"
 
-BIN_DIR="$HOME/.local/bin"
-APP_DIR="$HOME/.local/share/applications"
-PERSONAL_APP_DIR="$HOME/Applications"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/Applications"
 
-mkdir -p "$BIN_DIR" "$APP_DIR" "$PERSONAL_APP_DIR"
+curl -fL "$BASE_URL/system-update.sh" -o "$HOME/.local/bin/system-update.sh"
 
-curl -fL "$BASE_URL/system-update.sh" -o "$BIN_DIR/system-update.sh"
+curl -fL "$BASE_URL/system-update.desktop" \
+    -o "$HOME/.local/share/applications/system-update.desktop"
 
-curl -fL "$BASE_URL/system-update.desktop" -o "$APP_DIR/system-update.desktop"
+sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/applications/system-update.desktop"
 
-sed -i "s|@HOME@|$HOME|g" "$APP_DIR/system-update.desktop"
+cp "$HOME/.local/share/applications/system-update.desktop" \
+    "$HOME/Applications/system-update.desktop"
 
-cp "$APP_DIR/system-update.desktop" "$PERSONAL_APP_DIR/System Update.desktop"
-
-chmod +x "$BIN_DIR/system-update.sh"
+chmod +x "$HOME/.local/bin/system-update.sh" "$HOME/Applications/system-update.desktop"
 ```
 
 The launcher in `~/.local/share/applications/` is used by the desktop environment. The copy in `~/Applications/` is for convenient access and can also be copied to the desktop.
@@ -62,7 +60,12 @@ The launcher in `~/.local/share/applications/` is used by the desktop environmen
    chmod +x ~/.local/bin/system-update.sh
    ```
 
-5. Optionally, place a configured copy of the desktop file in `~/Applications/`.
+5. Place a configured copy of the desktop file in `~/Applications/` and make it executable:
+
+   ```bash
+   cp ~/.local/share/applications/system-update.desktop ~/Applications/system-update.desktop
+   chmod +x ~/Applications/system-update.desktop
+   ```
 
 ## 🚀 Usage
 
@@ -80,6 +83,12 @@ Use `--pause` to keep an interactive terminal open after the script finishes:
 
 ```bash
 ~/.local/bin/system-update.sh --pause
+```
+
+Use `--cleanup` to perform the cleanup of unused packages, cache files, and Flatpak runtimes without being prompted. The application launcher in `~/.local/share/applications/` (and its copy in `~/Applications/`) passes both `--pause` and `--cleanup`, so starting **System Update** from the menu always runs the cleanup:
+
+```bash
+~/.local/bin/system-update.sh --pause --cleanup
 ```
 
 

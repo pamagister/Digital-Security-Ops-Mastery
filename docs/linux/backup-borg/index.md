@@ -30,16 +30,28 @@ borg --version
 
 Download the scripts from this repository:
 
-~~~bash
+```bash
 set -e
+
 BASE_URL="https://raw.githubusercontent.com/pamagister/Digital-Security-Ops-Mastery/main/docs/linux/backup-borg"
 
-mkdir -p "$HOME/.local/bin"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/Applications"
+
 for script in borg_backup_init.sh borg_backup.sh borg_backup_check.sh; do
     curl -fL "$BASE_URL/$script" -o "$HOME/.local/bin/$script"
     chmod 700 "$HOME/.local/bin/$script"
 done
-~~~
+
+curl -fL "$BASE_URL/borg_backup.desktop" \
+    -o "$HOME/.local/share/applications/borg_backup.desktop"
+
+sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/applications/borg_backup.desktop"
+
+cp "$HOME/.local/share/applications/borg_backup.desktop" \
+    "$HOME/Applications/borg_backup.desktop"
+
+chmod +x "$HOME/Applications/borg_backup.desktop"
+```
 
 ## First-time setup
 
@@ -96,6 +108,8 @@ Start a backup at any time:
 ~~~bash
 ~/.local/bin/borg_backup.sh
 ~~~
+
+The application launcher installed above (`borg_backup.desktop`, also copied to `~/Applications/`) passes `--pause`, so its terminal window stays open until you press Enter.
 
 Useful options:
 

@@ -27,14 +27,18 @@ APT_LOG=""
 # ------------------------------------------------------------------------------
 
 usage() {
-    printf 'Usage: %s [--pause]\n' "$SCRIPT_NAME"
-    printf '  --pause  Wait for Enter before closing.\n'
+    printf 'Usage: %s [--pause] [--cleanup]\n' "$SCRIPT_NAME"
+    printf '  --pause    Wait for Enter before closing.\n'
+    printf '  --cleanup  Perform cleanup without prompting.\n'
 }
 
 while (($#)); do
     case "$1" in
         --pause)
             PAUSE_ON_EXIT=true
+            ;;
+        --cleanup)
+            DO_CLEANUP=true
             ;;
         --help|-h)
             usage
@@ -155,6 +159,11 @@ check_system() {
 
 ask_cleanup() {
     print_section "Optional system cleanup"
+
+    if [[ "$DO_CLEANUP" == true ]]; then
+        print_info "Cleanup enabled (--cleanup)."
+        return
+    fi
 
     if [[ ! -t 0 ]]; then
         print_info "Non-interactive mode: cleanup disabled."
